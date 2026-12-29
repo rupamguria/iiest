@@ -611,8 +611,12 @@
     // POST { email, enrollmentNumber, name } -> { ok: true, message: "OTP sent" }
     // POST { email, enrollmentNumber, otp }  -> { ok: true }
        const OTP_SEND_ENDPOINT = "/.netlify/functions/send-otp";
-   const OTP_VERIFY_ENDPOINT = "/.netlify/functions/verify-otp";
    
+
+   const OTP_VERIFY_ENDPOINT = "/.netlify/functions/verify-otp";
+      let otpToken = "";
+   
+
 
 
     // Optional: Restrict student login to a specific college domain (leave "" to allow any valid email)
@@ -855,6 +859,9 @@
         if (!OTP_SEND_ENDPOINT) {
           throw new Error('OTP_SEND_ENDPOINT is not configured yet. Connect your Netlify/Firebase Function to send real emails.');
         }
+           
+   
+
 
         const res = await fetch(OTP_SEND_ENDPOINT, {
           method: 'POST',
@@ -865,6 +872,9 @@
         if (!res.ok || !data.ok) {
           throw new Error(data.error || 'Failed to send OTP. Please try again.');
         }
+           otpToken = data.token || "";
+   
+
 
         state.otpState.sentTo = email;
         document.getElementById('otp-input-group').classList.remove('hidden-view');
@@ -906,7 +916,8 @@
         const res = await fetch(OTP_VERIFY_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, enrollmentNumber: enroll, otp })
+          body: JSON.stringify({ email, enrollmentNumber: enroll, otp, token: otpToken })
+
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) {
